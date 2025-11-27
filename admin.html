@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Book Management</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f1f1f1;
+    }
+
+    .nav-btn {
+      padding: 10px 18px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: #0056b3;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    form {
+      width: 350px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+    }
+
+    #controls {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    #bookList {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      padding: 15px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .card img {
+      width: 100px;
+      margin-bottom: 10px;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .delete-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="nav-btn" onclick="window.location.href='index.html'">
+    ⬅ Back to Home
+  </button>
+
+  <h2>Book Management</h2>
+
+  <!-- Add Book Form -->
+  <form id="bookForm">
+    <input type="text" id="title" placeholder="Book Title" required />
+    <input type="text" id="author" placeholder="Author Name" required />
+
+    <select id="category">
+      <option value="Fiction">Fiction</option>
+      <option value="Comedy">Comedy</option>
+      <option value="Technical">Technical</option>
+    </select>
+
+    <button type="submit">Add Book</button>
+  </form>
+
+  <!-- Sorting and Filtering -->
+  <div id="controls">
+    <button onclick="sortBooksAZ()">Sort Title A → Z</button>
+    <button onclick="sortBooksZA()">Sort Title Z → A</button>
+
+    <select id="filterCategory" onchange="filterBooks()">
+      <option value="All">All</option>
+      <option value="Fiction">Fiction</option>
+      <option value="Comedy">Comedy</option>
+      <option value="Technical">Technical</option>
+    </select>
+  </div>
+
+  <!-- Books Display -->
+  <div id="bookList"></div>
+
+  <script>
+    let books = [];
+    const imageUrl = "https://m.media-amazon.com/images/I/71ZB18P3inL._SY522_.jpg";
+
+    document.getElementById("bookForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let title = document.getElementById("title").value.trim();
+      let author = document.getElementById("author").value.trim();
+      let category = document.getElementById("category").value;
+
+      if (title === "" || author === "") {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      let book = {
+        title,
+        author,
+        category,
+        imageUrl
+      };
+
+      books.push(book);
+      renderBooks(books);
+
+      document.getElementById("bookForm").reset();
+    });
+
+    // Render Books
+    function renderBooks(list) {
+      let container = document.getElementById("bookList");
+      container.innerHTML = "";
+
+      list.forEach((book, index) => {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <img src="${book.imageUrl}" alt="book" />
+          <h3>${book.title}</h3>
+          <p>${book.author}</p>
+          <p><b>${book.category}</b></p>
+          <button class="delete-btn" onclick="deleteBook(${index})">Delete</button>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Delete book
+    function deleteBook(index) {
+      books.splice(index, 1);
+      renderBooks(books);
+    }
+
+    // Sort A → Z
+    function sortBooksAZ() {
+      books.sort((a, b) => a.title.localeCompare(b.title));
+      renderBooks(books);
+    }
+
+    // Sort Z → A
+    function sortBooksZA() {
+      books.sort((a, b) => b.title.localeCompare(a.title));
+      renderBooks(books);
+    }
+
+    // Filter books
+    function filterBooks() {
+      let category = document.getElementById("filterCategory").value;
+
+      if (category === "All") {
+        renderBooks(books);
+      } else {
+        let filtered = books.filter(b => b.category === category);
+        renderBooks(filtered);
+      }
+    }
+  </script>
+
+</body>
+</html>
